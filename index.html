@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador de Atividades — Projeto Leitor</title>
+<meta name="description" content="Crie atividades escolares prontas para imprimir ou colar no Word: caça-palavras, cruzadinha, forca, relacione colunas, complete as frases, verdadeiro ou falso e bônus da turma.">
+<meta property="og:title" content="Gerador de Atividades — Projeto Leitor">
+<meta property="og:description" content="Crie atividades personalizadas em segundos, prontas para imprimir ou copiar como imagem para o Word.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5fd6'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'%3E%F0%9F%8E%92%3C/text%3E%3C/svg%3E">
+<style id="app-styles">
+:root{--ink:#1f2a37;--blue:#1d5fd6;--blue-dark:#1548a8;--sun:#ffc533;--green:#0f9d58;--paper:#fffdf7;--bg:#e9eef6}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.hidden{display:none!important}
+
+/* Cabeçalho */
+header{background:var(--blue);color:#fff;padding:12px 20px;border-bottom:5px solid var(--sun);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;cursor:pointer}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn-bonus{background:var(--sun);color:var(--ink);border:0;border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.btn-bonus:hover{filter:brightness(.95)}
+.btn-bonus.active{outline:2px solid #fff}
+.btn-back{background:#fff;color:var(--blue);border:0;border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.btn-back:hover{background:#eef4ff}
+.btn-site{color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);border-radius:10px;padding:7px 12px;font-size:13.5px;font-weight:700}
+.btn-site:hover{background:rgba(255,255,255,.14)}
+
+/* Banner Bônus na Tela Inicial */
+.bonus-banner{margin-top:24px;background:linear-gradient(135deg,#fffbeb,#eef4ff);border:2px solid #f59e0b;border-radius:16px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;box-shadow:0 3px 10px #0001}
+.bonus-banner h3{margin:0 0 4px;font-size:19px;color:var(--ink)}
+.bonus-banner p{margin:0;font-size:14px;color:#4b5563}
+.bonus-banner button{background:var(--sun);color:var(--ink);border:0;border-radius:10px;padding:11px 18px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap}
+.bonus-banner button:hover{filter:brightness(.95)}
+
+/* Seletor interno do Bônus da Turma */
+.turma-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px;padding:6px;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:10px}
+.turma-switch button{padding:7px 4px;border:2px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.turma-switch button.on{background:var(--blue);color:#fff}
+
+/* Controle de tamanho da letra */
+.fs-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:4px}
+.fs-switch button{padding:7px 6px;border:2px solid #c9d3e3;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.fs-switch button.on{border-color:var(--blue);background:var(--blue);color:#fff}
+
+/* Tela Inicial (Hub de Cartões) */
+.hub{max-width:1040px;margin:0 auto;padding:28px 18px 40px}
+.hub-head{text-align:center;margin-bottom:26px}
+.hub-head h2{margin:0 0 8px;font-size:28px;color:var(--ink)}
+.hub-head p{margin:0;font-size:16px;color:#4b5563}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.hub-card{background:#fff;border:2px solid #d5dfef;border-radius:16px;padding:22px 20px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);box-shadow:0 3px 10px #0001;transition:transform .15s,border-color .15s,box-shadow .15s;display:flex;flex-direction:column;gap:8px}
+.hub-card:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 8px 20px #1d5fd622}
+.hub-ico{font-size:36px;line-height:1}
+.hub-card h3{margin:4px 0 0;font-size:20px;color:var(--blue)}
+.hub-card p{margin:0;font-size:14px;color:#4b5563;line-height:1.4}
+.hub-tag{margin-top:auto;padding-top:8px;font-size:12px;font-weight:700;color:#0f766e}
+
+/* Estúdio da Atividade */
+.wrap{display:flex;gap:18px;padding:18px;flex-wrap:wrap;align-items:flex-start;max-width:1360px;margin:0 auto}
+.panel{flex:1 1 290px;max-width:360px;background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 8px #0002}
+.panel-title{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:2px solid #e5ecf6;margin-bottom:8px}
+.panel-title h2{margin:0;font-size:18px;color:var(--blue)}
+label{display:block;font-weight:700;margin:12px 0 4px;font-size:14px}
+label.ck{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px;cursor:pointer;font-size:14px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:9px;border:2px solid #c9d3e3;border-radius:10px;font:inherit;font-size:14px;background:#fff}
+textarea{height:185px;resize:vertical}
+.count-bar{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#5b6678;margin-top:4px}
+.sep{border:0;border-top:2px solid #e5ecf6;margin:14px 0 8px}
+
+/* Botões */
+.btn{width:100%;margin-top:10px;padding:11px 12px;border:0;border-radius:10px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:var(--sun);color:var(--ink)}
+.btn:hover{filter:brightness(.96)}
+.btn.alt{background:var(--blue);color:#fff}
+.btn.green{background:var(--green);color:#fff}
+.btn.soft{background:#eef3fb;color:var(--blue);border:2px solid #c7d7f4}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn-row .btn{margin-top:0;font-size:14px;padding:10px 8px}
+.hint{font-size:12.5px;color:#5b6678;margin:6px 0 0;line-height:1.35}
+.toast{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;text-align:center;background:#e6f7ee;color:#0b6b3a;border:1px solid #a7e3c2}
+
+/* Folha A4 / Visualização */
+.sheet-wrap{flex:2 1 560px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.sheet{background:var(--paper);border-radius:6px;padding:26px 30px;box-shadow:0 2px 8px #0003;min-height:640px}
+.hd{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:12px;flex-wrap:wrap}
+h1{text-align:center;margin:2px 0 8px;font-size:19px;color:var(--ink)}
+.ins{text-align:center;margin:0 0 10px;font-size:13.5px;color:#374151}
+
+/* Caça-palavras e Caça da turma */
+.grid{display:grid;margin:0 auto 14px;border:3px solid var(--ink);width:100%;background:#fff}
+.grid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-weight:700;border:1px solid #c9d3e3;line-height:1}
+.grid div.hit{background:var(--sun);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.wl{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;font-size:17px;font-weight:700}
+.wl.medium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;font-size:15px;text-align:left;padding:8px 12px;border:1.5px solid #c9d3e3;border-radius:8px;background:#fff}
+.wl.compact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 10px;font-size:13.5px;text-align:left;padding:8px 12px;border:1.5px solid #c9d3e3;border-radius:8px;background:#fff}
+.wl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Decifre o código e Embaralhadas */
+.keys{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:20px;padding:10px;border:2px dashed var(--blue);border-radius:10px;background:#fff}
+.kb{width:42px;text-align:center;font-weight:700}
+.kb b{display:block;font-size:24px;line-height:1.2}
+.kb i{display:block;font-style:normal;border-top:2px solid var(--ink);font-size:17px}
+.row{display:flex;align-items:flex-end;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.num{font-weight:700;font-size:18px;min-width:26px}
+.cl{width:38px;text-align:center}
+.cl b{display:block;font-size:25px;line-height:1.2}
+.cl u{display:block;height:26px;font-size:20px;font-weight:700;text-decoration:none;border-bottom:2px solid var(--ink)}
+.cl u.red{color:#d11}
+.sc{font-size:26px;font-weight:700;letter-spacing:.26em;min-width:190px}
+.sc .fix{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
+.ln{flex:1;min-width:150px;min-height:32px;border-bottom:2px solid var(--ink);font-size:22px;font-weight:700;color:#d11;padding-left:8px}
+
+/* Cruzadinha (sem fundo preto chapado para economizar tinta) */
+.cw-table{border-collapse:collapse;margin:0 auto 16px}
+.cw-table td{width:32px;height:32px;text-align:center;vertical-align:middle;position:relative;font-weight:700;font-size:17px;padding:0}
+.cw-table td.cw-cell{border:2px solid var(--ink);background:#fff}
+.cw-table td.cw-empty{border:0;background:transparent}
+.cw-num{position:absolute;top:1px;left:2px;font-size:9px;font-weight:700;line-height:1;color:#334155}
+.cw-ans{color:#d11}
+.cw-clues{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:14.5px;margin-top:8px}
+.cw-clues h4{margin:0 0 6px;font-size:15px;color:var(--blue);border-bottom:1.5px solid #cbd5e1;padding-bottom:3px}
+.cw-clues ul{margin:0;padding-left:18px}
+.cw-clues li{margin-bottom:5px}
+
+/* Jogo da Forca */
+.hm-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hm-card{border:2px solid #cbd5e1;border-radius:10px;padding:12px;background:#fff;break-inside:avoid}
+.hm-top{display:flex;gap:12px;align-items:center}
+.hm-info{flex:1;min-width:0}
+.hm-clue{font-size:13.5px;color:#374151;margin:4px 0 8px}
+.hm-slots{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.hm-slot{width:22px;height:26px;border-bottom:2.5px solid var(--ink);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#d11}
+.hm-alpha{margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;flex-wrap:wrap;gap:3px;font-size:11px;font-weight:700;color:#475569}
+.hm-alpha span{width:18px;height:18px;border:1px solid #cbd5e1;border-radius:3px;display:inline-flex;align-items:center;justify-content:center}
+
+/* Relacione colunas */
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;align-items:stretch}
+.mc-grid.dots{gap:12px 54px}
+.mc-col-hd{font-size:15px;font-weight:700;color:var(--blue);border-bottom:2px solid #cbd5e1;padding-bottom:4px;margin-bottom:4px}
+.mc-box{border:1.5px solid #cbd5e1;border-radius:8px;padding:9px 11px;background:#fff;font-size:15px;display:flex;align-items:center;gap:8px;position:relative;min-height:44px}
+.mc-badge{font-weight:700;color:var(--blue);min-width:30px}
+.mc-paren{font-weight:700;min-width:36px;color:var(--ink)}
+.mc-paren.ans{color:#d11}
+.mc-dot-r,.mc-dot-l{width:10px;height:10px;border-radius:50%;background:var(--ink);position:absolute;top:50%;transform:translateY(-50%)}
+.mc-dot-r{right:-16px}
+.mc-dot-l{left:-16px}
+.mc-ans-tag{margin-left:auto;font-size:13px;font-weight:700;color:#d11;white-space:nowrap}
+
+/* Complete as frases */
+.fb-bank{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;padding:10px 12px;border:2px dashed var(--blue);border-radius:10px;background:#fff;margin:10px 0 16px;font-size:15.5px;font-weight:700}
+.fb-bank span{padding:2px 8px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc}
+.fb-list{display:flex;flex-direction:column;gap:12px;font-size:16.5px;line-height:1.7}
+.fb-item{margin:0}
+.fb-num{font-weight:700;color:var(--blue);margin-right:6px}
+.fb-blank{display:inline-block;border-bottom:2px solid var(--ink);min-width:90px;text-align:center;font-weight:700;color:#d11;padding:0 6px;line-height:1.25}
+
+/* Verdadeiro ou Falso */
+.tf-list{display:flex;flex-direction:column;gap:10px;font-size:16px;line-height:1.5;margin-top:10px}
+.tf-item{display:flex;align-items:flex-start;gap:10px}
+.tf-box{font-weight:700;min-width:40px;color:var(--ink);white-space:nowrap}
+.tf-box.ans{color:#d11}
+.tf-just{margin-top:16px;padding-top:10px;border-top:1.5px dashed #cbd5e1}
+.tf-just-title{font-size:14.5px;font-weight:700;margin:0 0 6px;color:var(--ink)}
+.tf-line{border-bottom:1.5px solid #94a3b8;height:26px}
+.tf-ans-note{margin-top:6px;padding:7px 10px;background:#fef2f2;border-left:3px solid #d11;color:#991b1b;font-size:13.5px}
+
+/* Classifique na tabela */
+.cg-bank{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;padding:10px 12px;border:2px dashed var(--blue);border-radius:10px;background:#fff;margin:10px 0 14px;font-size:15px;font-weight:700}
+.cg-bank span{padding:2px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc}
+.cg-table{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff}
+.cg-table th{border:2px solid var(--ink);background:#eef3fb;color:var(--blue);padding:9px 8px;font-size:15.5px;text-align:center}
+.cg-table td{border:2px solid var(--ink);padding:8px 10px;vertical-align:top;font-size:15px}
+.cg-row-line{border-bottom:1px solid #cbd5e1;height:28px;display:flex;align-items:flex-end;padding-bottom:2px}
+.cg-row-line:last-child{border-bottom:0}
+.cg-ans{color:#d11;font-weight:700}
+
+/* Coloque em ordem */
+.co-list{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.co-card{border:1.5px solid #cbd5e1;border-radius:8px;padding:9px 12px;background:#fff;font-size:15.5px;display:flex;align-items:center;gap:10px}
+.co-box{font-weight:700;min-width:38px;color:var(--ink);white-space:nowrap}
+.co-box.ans{color:#d11}
+.co-code{font-weight:700;color:var(--blue);min-width:26px}
+.co-trail{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-weight:700}
+.co-slot{width:34px;height:34px;border:2px solid var(--ink);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:#fff;font-size:16px;color:#d11}
+
+/* Bingo da Turma (4 cartelas por folha A4) */
+.bgt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bgt-card{border:2px dashed #94a3b8;border-radius:10px;padding:10px;background:#fff;break-inside:avoid}
+.bgt-card-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px}
+.bgt-card-title{font-weight:700;font-size:14px;color:var(--blue)}
+.bgt-card-num{font-size:11.5px;font-weight:700;color:#64748b}
+.bgt-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.bgt-table td{border:1.5px solid var(--ink);text-align:center;vertical-align:middle;padding:5px 3px;font-weight:700;word-break:break-word;line-height:1.15;height:46px}
+.bgt-table.s5 td{height:38px;font-size:10.5px}
+.bgt-table.s4 td{height:46px;font-size:12px}
+.bgt-table.s3 td{height:58px;font-size:13.5px}
+.bgt-free{background:#fffbeb;color:var(--blue)}
+.bgt-draw-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.bgt-draw-chip{border:1.5px dashed #64748b;border-radius:6px;padding:8px 6px;text-align:center;font-weight:700;font-size:13.5px;background:#fff}
+
+/* Escala de tamanho da letra na folha (Pequena / Média / Grande) */
+.sheet.fs-sm h1{font-size:16.5px}
+.sheet.fs-sm .hd{font-size:13px}
+.sheet.fs-sm .ins{font-size:12px}
+.sheet.fs-sm .wl{font-size:14.5px;gap:6px 14px}
+.sheet.fs-sm .wl.medium{font-size:13px}
+.sheet.fs-sm .wl.compact{font-size:11.5px}
+.sheet.fs-sm .mc-box,.sheet.fs-sm .co-card,.sheet.fs-sm .cg-table td,.sheet.fs-sm .cg-table th{font-size:13px;padding:6px 9px}
+.sheet.fs-sm .fb-list,.sheet.fs-sm .tf-list{font-size:13.5px;gap:8px;line-height:1.5}
+.sheet.fs-sm .fb-bank,.sheet.fs-sm .cg-bank{font-size:13px;padding:7px 10px}
+.sheet.fs-sm .cw-clues{font-size:12.5px}
+.sheet.fs-sm .sc{font-size:21px;min-width:155px}
+.sheet.fs-sm .ln{font-size:18px;min-height:26px}
+.sheet.fs-sm .cl{width:32px}
+.sheet.fs-sm .cl b{font-size:20px}
+.sheet.fs-sm .cl u{font-size:17px;height:22px}
+.sheet.fs-sm .kb{width:36px}
+.sheet.fs-sm .kb b{font-size:20px}
+.sheet.fs-sm .kb i{font-size:14px}
+.sheet.fs-sm .hm-clue{font-size:12px}
+.sheet.fs-sm .hm-slot{width:18px;height:22px;font-size:15px}
+.sheet.fs-sm .bgt-table td{font-size:10.5px}
+
+.sheet.fs-lg h1{font-size:23px}
+.sheet.fs-lg .hd{font-size:16.5px}
+.sheet.fs-lg .ins{font-size:15.5px}
+.sheet.fs-lg .wl{font-size:20px;gap:10px 24px}
+.sheet.fs-lg .wl.medium{font-size:17.5px}
+.sheet.fs-lg .wl.compact{font-size:15.5px}
+.sheet.fs-lg .mc-box,.sheet.fs-lg .co-card,.sheet.fs-lg .cg-table td,.sheet.fs-lg .cg-table th{font-size:18px;padding:11px 13px}
+.sheet.fs-lg .fb-list,.sheet.fs-lg .tf-list{font-size:19.5px;gap:14px;line-height:1.8}
+.sheet.fs-lg .fb-bank,.sheet.fs-lg .cg-bank{font-size:18px;padding:12px 14px}
+.sheet.fs-lg .cw-clues{font-size:16.5px}
+.sheet.fs-lg .sc{font-size:31px;min-width:225px}
+.sheet.fs-lg .ln{font-size:26px;min-height:38px}
+.sheet.fs-lg .cl{width:45px}
+.sheet.fs-lg .cl b{font-size:30px}
+.sheet.fs-lg .cl u{font-size:24px;height:30px}
+.sheet.fs-lg .kb{width:48px}
+.sheet.fs-lg .kb b{font-size:28px}
+.sheet.fs-lg .kb i{font-size:20px}
+.sheet.fs-lg .hm-clue{font-size:15.5px}
+.sheet.fs-lg .hm-slot{width:26px;height:30px;font-size:21px}
+.sheet.fs-lg .bgt-table td{font-size:14px}
+
+.msg{padding:16px;text-align:center;color:#5b6678;font-size:14px}
+.page-break{page-break-before:always;break-before:page}
+
+/* Modo 2 por folha na impressão (economizar 50% de papel) */
+.two-up-grid{display:grid;grid-template-columns:1fr 1fr;gap:10mm;align-items:start}
+.two-up-col{position:relative}
+.two-up-col:first-child::after{content:"";position:absolute;top:0;bottom:0;right:-5mm;border-right:1.5px dashed #94a3b8}
+
+@media (max-width:720px){
+ .cw-clues,.hm-grid{grid-template-columns:1fr}
+}
+
+@media print{
+ header,.panel,.hub{display:none!important}
+ body{background:#fff}
+ .wrap{padding:0;display:block;max-width:none}
+ .sheet-wrap{gap:0}
+ .sheet{box-shadow:none;padding:0;background:#fff;min-height:0}
+ .wl.compact,.wl.medium,.hm-card{border-color:#94a3b8}
+ @page{margin:10mm}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand" id="goHome" title="Voltar à tela inicial">🎒 Gerador de Atividades</div>
+ <div class="hdr-actions">
+  <button class="btn-bonus" id="btnBonusTop">🎁 Bônus: Minha Turma</button>
+  <button class="btn-back hidden" id="btnBack">← Voltar ao início</button>
+  <a class="btn-site" href="https://projetoleitor.com" target="_blank" rel="noopener">🌐 Projeto Leitor</a>
+ </div>
+</header>
+
+<!-- TELA 1: ESCOLHA DA ATIVIDADE -->
+<main id="home" class="hub">
+ <div class="hub-head">
+  <h2>Qual atividade você quer criar hoje?</h2>
+  <p>Escolha um modelo abaixo. Depois é só preencher, imprimir ou copiar a imagem para colar no Word.</p>
+ </div>
+ <div class="hub-grid">
+  <button class="hub-card" data-open="ws">
+   <span class="hub-ico">🔎</span>
+   <h3>Caça-palavras</h3>
+   <p>Digite suas palavras e o sistema monta o quadro pronto para imprimir ou colar em provas.</p>
+   <span class="hub-tag">Até 35+ palavras • Ajuste automático</span>
+  </button>
+  <button class="hub-card" data-open="cw">
+   <span class="hub-ico">✏️</span>
+   <h3>Cruzadinha</h3>
+   <p>Escreva cada palavra com sua dica e gere palavras cruzadas com numeração e gabarito.</p>
+   <span class="hub-tag">Palavra + Dica • Economiza tinta</span>
+  </button>
+  <button class="hub-card" data-open="hm">
+   <span class="hub-ico">🎯</span>
+   <h3>Jogo da Forca</h3>
+   <p>Folha pronta com desenho da forca, dicas, espaços das letras e alfabeto para riscar.</p>
+   <span class="hub-tag">Ótimo para duplas e revisão</span>
+  </button>
+  <button class="hub-card" data-open="ci">
+   <span class="hub-ico">🔐</span>
+   <h3>Decifre o código</h3>
+   <p>Transforma cada letra em um símbolo secreto com tabela-chave para os alunos decifrarem.</p>
+   <span class="hub-tag">Raciocínio e alfabetização</span>
+  </button>
+  <button class="hub-card" data-open="sc">
+   <span class="hub-ico">🔀</span>
+   <h3>Letras embaralhadas</h3>
+   <p>Mistura as letras de cada palavra para o aluno descobrir e escrever corretamente.</p>
+   <span class="hub-tag">Ortografia e vocabulário</span>
+  </button>
+  <button class="hub-card" data-open="mc">
+   <span class="hub-ico">🔗</span>
+   <h3>Relacione colunas</h3>
+   <p>Escreva os pares (Esquerda - Direita) e o sistema embaralha a 2ª coluna com parênteses e gabarito.</p>
+   <span class="hub-tag">Serve para qualquer disciplina e série</span>
+  </button>
+  <button class="hub-card" data-open="fb">
+   <span class="hub-ico">📝</span>
+   <h3>Complete as frases</h3>
+   <p>Coloque *asteriscos* nas palavras que quer esconder para gerar lacunas, banco de palavras e gabarito.</p>
+   <span class="hub-tag">Frases soltas ou texto contínuo</span>
+  </button>
+  <button class="hub-card" data-open="tf">
+   <span class="hub-ico">✅</span>
+   <h3>Verdadeiro ou Falso</h3>
+   <p>Escreva V - ou F - antes de cada afirmação para gerar parênteses e gabarito automático.</p>
+   <span class="hub-tag">Com opção de justificar as falsas</span>
+  </button>
+  <button class="hub-card" data-open="cg">
+   <span class="hub-ico">📊</span>
+   <h3>Classifique na tabela</h3>
+   <p>Escreva cada categoria com seus itens separados por vírgula para gerar o banco embaralhado e a tabela.</p>
+   <span class="hub-tag">Português, Ciências, Matemática e mais</span>
+  </button>
+  <button class="hub-card" data-open="co">
+   <span class="hub-ico">🕒</span>
+   <h3>Coloque em ordem</h3>
+   <p>Escreva acontecimentos ou etapas na ordem correta e o sistema embaralha para o aluno numerar.</p>
+   <span class="hub-tag">História, Ciências, narrativas e passos</span>
+  </button>
+ </div>
+
+ <div class="bonus-banner">
+  <div>
+   <h3>🎁 Bônus: Atividades com a Minha Turma</h3>
+   <p>Cole a lista de chamada uma única vez e gere <strong>Caça-palavras</strong>, <strong>Cruzadinha</strong> e <strong>Bingo</strong> com os nomes de todos os alunos (trata xarás automaticamente).</p>
+  </div>
+  <button id="btnBonusBanner" type="button">Abrir Bônus da Turma →</button>
+ </div>
+</main>
+
+<!-- TELA 2: ESTÚDIO FOCADO DA ATIVIDADE -->
+<section id="studio" class="wrap hidden">
+ <div class="panel">
+  <div class="panel-title">
+   <h2 id="studioTitle">🔎 Caça-palavras</h2>
+  </div>
+
+  <div id="turmaSwitch" class="turma-switch hidden">
+   <button type="button" data-turma="cl" class="on">👥 Caça</button>
+   <button type="button" data-turma="cwt">🧩 Cruzadinha</button>
+   <button type="button" data-turma="bgt">🎟️ Bingo</button>
+  </div>
+
+  <label for="title">Título da atividade</label>
+  <input type="text" id="title" value="">
+
+  <label for="words" id="wordsLbl">Palavras (uma por linha)</label>
+  <textarea id="words"></textarea>
+  <div class="count-bar">
+   <span id="wordsHint">Acentos e espaços são ajustados automaticamente.</span>
+   <strong id="itemCount">0 itens</strong>
+  </div>
+
+  <!-- Opções: Caça-palavras -->
+  <div id="optws" class="hidden">
+   <label for="size">Tamanho do quadro (até 30×30)</label>
+   <input type="number" id="size" value="12" min="6" max="30">
+   <label class="ck"><input type="checkbox" id="autosize" checked> Ajustar quadro automaticamente</label>
+   <label class="ck"><input type="checkbox" id="hard"> Todas as direções (mais difícil)</label>
+  </div>
+
+  <!-- Opções: Caça da turma -->
+  <div id="optcl" class="hidden">
+   <label class="ck"><input type="checkbox" id="firstOnly" checked> Usar só o primeiro nome (resolve xarás)</label>
+   <label class="ck"><input type="checkbox" id="split2"> Dividir em 2 folhas (letras maiores)</label>
+   <label class="ck"><input type="checkbox" id="hardCl"> Todas as direções (mais difícil)</label>
+  </div>
+
+  <!-- Opções: Cruzadinha da turma -->
+  <div id="optcwt" class="hidden">
+   <label class="ck"><input type="checkbox" id="cwtFirstOnly" checked> Usar só o primeiro nome (resolve xarás)</label>
+   <label class="ck"><input type="checkbox" id="cwtBank" checked> Mostrar banco de nomes (ajuda os alunos)</label>
+   <label class="ck"><input type="checkbox" id="cwtSplit2"> Dividir em 2 folhas (cruzadinhas maiores)</label>
+  </div>
+
+  <!-- Opções: Bingo da turma -->
+  <div id="optbgt" class="hidden">
+   <label for="bgtCount">Quantidade de cartelas (4 por folha A4)</label>
+   <input type="number" id="bgtCount" value="12" min="4" max="60" step="4">
+   <label for="bgtSize">Tamanho da cartela</label>
+   <select id="bgtSize">
+    <option value="3">3×3 (9 nomes — mais rápido)</option>
+    <option value="4" selected>4×4 (16 nomes — recomendado)</option>
+    <option value="5">5×5 (24 nomes + ★ centro livre)</option>
+   </select>
+   <label class="ck"><input type="checkbox" id="bgtFirstOnly" checked> Usar só o primeiro nome (resolve xarás)</label>
+   <label class="ck"><input type="checkbox" id="bgtDraw" checked> Incluir folha de sorteio para recortar</label>
+  </div>
+
+  <!-- Opções: Forca -->
+  <div id="opthm" class="hidden">
+   <label class="ck"><input type="checkbox" id="hmAlpha" checked> Mostrar alfabeto para riscar</label>
+   <label class="ck"><input type="checkbox" id="hmClue" checked> Mostrar dica em cada palavra</label>
+  </div>
+
+  <!-- Opções: Letras embaralhadas -->
+  <div id="optsc" class="hidden">
+   <label class="ck"><input type="checkbox" id="scFirst" checked> Manter a 1ª letra no lugar (mais fácil)</label>
+   <label class="ck"><input type="checkbox" id="scLast"> Manter também a última letra no lugar</label>
+  </div>
+
+  <!-- Opções: Relacione colunas -->
+  <div id="optmc" class="hidden">
+   <label class="ck"><input type="checkbox" id="mcLetters"> Usar letras (A, B, C...) em vez de números</label>
+   <label class="ck"><input type="checkbox" id="mcDots"> Modo ligar com traço (pontinhos no meio)</label>
+  </div>
+
+  <!-- Opções: Complete as frases -->
+  <div id="optfb" class="hidden">
+   <label class="ck"><input type="checkbox" id="fbBank" checked> Mostrar banco de palavras (ajuda os alunos)</label>
+   <label class="ck"><input type="checkbox" id="fbNum" checked> Numerar cada linha</label>
+  </div>
+
+  <!-- Opções: Verdadeiro ou Falso -->
+  <div id="opttf" class="hidden">
+   <label class="ck"><input type="checkbox" id="tfShuffle"> Embaralhar ordem das frases</label>
+   <label class="ck"><input type="checkbox" id="tfJust"> Espaço no final para justificar as falsas</label>
+  </div>
+
+  <!-- Opções: Classifique na tabela -->
+  <div id="optcg" class="hidden">
+   <label class="ck"><input type="checkbox" id="cgLines" checked> Mostrar linhas dentro da tabela</label>
+  </div>
+
+  <!-- Opções: Coloque em ordem -->
+  <div id="optco" class="hidden">
+   <label class="ck"><input type="checkbox" id="coTrail"> Usar letras (A, B, C...) + trilha de caixinhas no final</label>
+  </div>
+
+  <button class="btn" id="gen">🔄 Gerar nova atividade</button>
+
+  <hr class="sep">
+
+  <label>Tamanho da letra na folha</label>
+  <div id="fsSwitch" class="fs-switch">
+   <button type="button" data-fs="sm">Pequena</button>
+   <button type="button" data-fs="md" class="on">Média</button>
+   <button type="button" data-fs="lg">Grande</button>
+  </div>
+
+  <label class="ck" id="showHdWrap"><input type="checkbox" id="showHd" checked> Incluir cabeçalho (Nome e Data)</label>
+  <label class="ck" id="ansWrap"><input type="checkbox" id="ans"> Mostrar gabarito</label>
+  <label class="ck" id="twoUpWrap"><input type="checkbox" id="twoUp"> 2 por folha na impressão (economizar papel)</label>
+
+  <div class="btn-row">
+   <button class="btn green" id="btnCopy">📋 Copiar imagem</button>
+   <button class="btn soft" id="btnPng">🖼️ Baixar PNG</button>
+  </div>
+  <button class="btn alt" id="prt">🖨️ Imprimir</button>
+  <div id="toast" class="toast hidden"></div>
+  <p class="hint">Dica para economizar folha: desmarque o cabeçalho, clique em <strong>Copiar imagem</strong> e cole (Ctrl+V) no Word junto com outras atividades.</p>
+ </div>
+
+ <div class="sheet-wrap" id="sheet"></div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');
+const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const SYM='★♥♦♣♠●■▲▼◆☼☾✿✚☺♪⚑✈☂✂✎✦✱✆✔☻'.split('');
+const PREP=new Set(['DE','DA','DO','DOS','DAS','E']);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const META={
+ ws:{name:'🔎 Caça-palavras',lbl:'Palavras (uma por linha)',hint:'Acentos e espaços são ajustados automaticamente.',defTitle:'Palavras da escola',defText:'ESCOLA\nLIVRO\nLÁPIS\nAMIGO\nCADERNO\nPROFESSOR\nBORRACHA\nMOCHILA'},
+ cl:{name:'👥 Caça da turma',lbl:'Nomes da turma (um por linha)',hint:'Pode colar direto da lista de chamada (com números e sobrenomes).',defTitle:'Caça-palavras da nossa turma',defText:`01 - Ana Beatriz Silva
+02 - Ana Clara Souza
+03 - Arthur Oliveira
+04 - Beatriz Santos
+05 - Bernardo Costa
+06 - Bruno Almeida
+07 - Camila Ferreira
+08 - Davi Rodrigues
+09 - Eduardo Lima
+10 - Fernanda Gomes
+11 - Gabriel Martins
+12 - Giovanna Rocha
+13 - Gustavo Ribeiro
+14 - Helena Carvalho
+15 - Isabela Araújo
+16 - João Pedro Alves
+17 - Júlia Nascimento
+18 - Laura Teixeira
+19 - Lucas Mendes
+20 - Lucas Pereira
+21 - Mariana Dias
+22 - Matheus Castro
+23 - Pedro Henrique Ramos
+24 - Sofia Cardoso`},
+ cw:{name:'✏️ Cruzadinha',lbl:'Palavra - Dica (uma por linha)',hint:'Separe palavra e dica com hífen (-) ou dois-pontos (:).',defTitle:'Cruzadinha de Ciências',defText:`SOL - Estrela que ilumina e aquece a Terra
+ÁGUA - Líquido essencial para todos os seres vivos
+PLANTA - Ser vivo que produz seu próprio alimento
+OXIGÊNIO - Gás fundamental para a respiração
+TERRA - Planeta onde vivemos
+CHUVA - Água que cai das nuvens
+FLORESTA - Grande área coberta por árvores
+ANIMAL - Ser vivo que se alimenta de outros seres`},
+ cwt:{name:'🧩 Cruzadinha da turma',lbl:'Nomes da turma (com ou sem dica)',hint:'Cole a lista de chamada ou escreva NOME - Dica (opcional).',defTitle:'Cruzadinha da nossa turma',defText:`01 - Ana Beatriz Silva - Adora desenhar
+02 - Ana Clara Souza
+03 - Arthur Oliveira
+04 - Beatriz Santos
+05 - Bernardo Costa
+06 - Bruno Almeida - Gosta de futebol
+07 - Camila Ferreira
+08 - Davi Rodrigues
+09 - Eduardo Lima
+10 - Fernanda Gomes
+11 - Gabriel Martins
+12 - Giovanna Rocha
+13 - Gustavo Ribeiro
+14 - Helena Carvalho
+15 - Isabela Araújo
+16 - João Pedro Alves
+17 - Júlia Nascimento
+18 - Laura Teixeira`},
+ bgt:{name:'🎟️ Bingo da turma',lbl:'Nomes da turma (um por linha)',hint:'Usa a mesma lista de chamada. Gera 4 cartelas diferentes por folha A4.',defTitle:'Bingo da nossa turma',defText:''},
+ hm:{name:'🎯 Jogo da Forca',lbl:'Palavra - Dica (uma por linha)',hint:'Escreva PALAVRA - Dica (a dica é opcional).',defTitle:'Jogo da Forca',defText:`FOTOSSÍNTESE - Processo pelo qual as plantas produzem energia
+BRASIL - País onde vivemos
+BIBLIOTECA - Lugar cheio de livros para leitura e pesquisa
+PLANETA - Astro que gira ao redor de uma estrela
+HISTÓRIA - Disciplina que estuda o passado humano
+GEOMETRIA - Parte da matemática que estuda formas e figuras`},
+ ci:{name:'🔐 Decifre o código',lbl:'Palavras (uma por linha)',hint:'Cada letra vira um símbolo secreto.',defTitle:'Decifre o código secreto',defText:'ESCOLA\nLIVRO\nLÁPIS\nAMIGO\nCADERNO\nPROFESSOR'},
+ sc:{name:'🔀 Letras embaralhadas',lbl:'Palavras (uma por linha)',hint:'As letras serão misturadas automaticamente.',defTitle:'Descubra as palavras',defText:'ESCOLA\nLIVRO\nLÁPIS\nAMIGO\nCADERNO\nPROFESSOR'},
+ mc:{name:'🔗 Relacione colunas',lbl:'Coluna A - Coluna B (um par por linha)',hint:'Separe os dois lados com hífen (-) ou dois-pontos (:).',defTitle:'Relacione as colunas',defText:`Brasil - Brasília
+França - Paris
+Japão - Tóquio
+Itália - Roma
+Argentina - Buenos Aires
+Portugal - Lisboa
+Egito - Cairo
+Canadá - Ottawa`},
+ fb:{name:'📝 Complete as frases',lbl:'Frases ou texto (marque lacunas com *palavra*)',hint:'Coloque *asteriscos* ou [colchetes] na palavra que vai virar lacuna.',defTitle:'Complete as frases',defText:`A capital do Brasil é *Brasília*.
+As plantas produzem seu próprio alimento através da *fotossíntese*.
+O maior planeta do Sistema Solar é *Júpiter*.
+A água ferve a *100 graus* ao nível do mar.
+O órgão responsável por bombear o sangue é o *coração*.
+O Brasil foi descoberto pelos portugueses em *1500*.`},
+ tf:{name:'✅ Verdadeiro ou Falso',lbl:'Afirmações (comece com V - ou F -)',hint:'Opcional: use "|" no fim da frase falsa para colocar a correção no gabarito.',defTitle:'Assinale V (verdadeiro) ou F (falso)',defText:`V - A água ferve a 100 °C ao nível do mar.
+F - O Sol gira em torno da Terra. | A Terra gira em torno do Sol.
+V - As plantas realizam fotossíntese usando luz solar.
+F - O Brasil faz fronteira com todos os países da América do Sul. | Não faz fronteira com Chile e Equador.
+V - O coração é o órgão responsável por bombear o sangue.
+F - Um triângulo possui quatro lados. | Um triângulo possui três lados.`},
+ cg:{name:'📊 Classifique na tabela',lbl:'Categoria: item 1, item 2, item 3 (uma por linha)',hint:'Use dois-pontos (:) após o nome da categoria e vírgulas entre os itens.',defTitle:'Classifique as palavras na tabela',defText:`Substantivos: escola, livro, amizade, planeta
+Adjetivos: bonito, rápido, criativo, azul
+Verbos: estudar, correr, escrever, pensar`},
+ co:{name:'🕒 Coloque em ordem',lbl:'Etapas ou fatos na ORDEM CORRETA (um por linha)',hint:'Escreva na ordem certa; o sistema embaralha automaticamente.',defTitle:'Numere os acontecimentos na ordem correta',defText:`O Sol aquece a água dos rios, lagos e oceanos.
+A água evapora e sobe para a atmosfera em forma de vapor.
+O vapor esfria nas altitudes e forma as nuvens (condensação).
+As nuvens ficam carregadas e a água cai em forma de chuva.
+A água da chuva infiltra no solo e abastece os rios novamente.`}
+};
+
+let mode=null,D=null,fontSize='md';
+let store={};
+Object.keys(META).forEach(k=>{store[k]={t:META[k].defTitle,w:META[k].defText}});
+
+try{
+ const saved=JSON.parse(localStorage.getItem('atv3')||'null');
+ if(saved){
+  Object.keys(META).forEach(k=>{if(saved[k])store[k]=saved[k]});
+  if(saved._fs==='sm'||saved._fs==='md'||saved._fs==='lg')fontSize=saved._fs;
+ }
+}catch(e){}
+
+function saveStore(){
+ if(mode){
+  store[mode]={t:$('title').value,w:$('words').value};
+  if(mode==='cl'||mode==='cwt'||mode==='bgt'){
+   store.cl.w=$('words').value;
+   store.cwt.w=$('words').value;
+   store.bgt.w=$('words').value;
+  }
+ }
+ store._fs=fontSize;
+ try{localStorage.setItem('atv3',JSON.stringify(store))}catch(e){}
+}
+
+function showToast(msg){
+ const el=$('toast');
+ el.textContent=msg;
+ el.classList.remove('hidden');
+ clearTimeout(showToast._t);
+ showToast._t=setTimeout(()=>el.classList.add('hidden'),3200);
+}
+
+/* ===== PARSERS ===== */
+function getWords(){
+ const seen=new Set(),out=[];
+ $('words').value.split('\n').forEach(l=>{
+  const o=l.trim().toUpperCase(),n=norm(o);
+  if(n&&!seen.has(n)){seen.add(n);out.push({o,n})}
+ });
+ return out;
+}
+
+function getOrderSteps(){
+ const out=[];
+ $('words').value.split('\n').forEach(line=>{
+  const clean=line.replace(/^\s*\d+\s*[\.\-\)\:\t]+\s*/,'').trim();
+  if(clean)out.push({pos:out.length+1,text:clean});
+ });
+ return out;
+}
+
+function getClassifyGroups(){
+ const groups=[],allItems=[];
+ $('words').value.split('\n').forEach(line=>{
+  const trimmed=line.trim();
+  if(!trimmed)return;
+  const idx=trimmed.search(/[:]/);
+  const sepIdx=idx>0?idx:trimmed.search(/\s+-\s+/);
+  if(sepIdx<=0)return;
+  const sepLen=idx>0?1:(trimmed.slice(sepIdx).match(/^\s+-\s+/)?.[0].length||3);
+  const name=trimmed.slice(0,sepIdx).trim();
+  const rawItems=trimmed.slice(sepIdx+sepLen).split(/[,;]+/).map(x=>x.trim()).filter(Boolean);
+  if(name&&rawItems.length){
+   groups.push({name,items:rawItems});
+   rawItems.forEach(it=>allItems.push(it));
+  }
+ });
+ return{groups,allItems};
+}
+
+function getTrueFalse(){
+ const out=[];
+ $('words').value.split('\n').forEach(line=>{
+  const trimmed=line.trim();
+  if(!trimmed)return;
+  const m=trimmed.match(/^(V|F|VERDADEIRO|FALSO)\s*[-:)\.]\s*(.+)$/i);
+  let ans='V',rest=trimmed;
+  if(m){
+   ans=m[1].toUpperCase().startsWith('F')?'F':'V';
+   rest=m[2].trim();
+  }
+  let text=rest,correction='';
+  const pipeIdx=rest.indexOf('|');
+  if(pipeIdx>0){
+   text=rest.slice(0,pipeIdx).trim();
+   correction=rest.slice(pipeIdx+1).trim();
+  }
+  if(text)out.push({ans,text,correction});
+ });
+ return out;
+}
+
+function getFillBlanks(){
+ const lines=$('words').value.split('\n').map(l=>l.trim()).filter(Boolean);
+ const items=[],words=[];
+ const rx=/\*([^*]+)\*|\[([^\]]+)\]/g;
+ lines.forEach(line=>{
+  const parts=[];
+  let last=0,m;
+  rx.lastIndex=0;
+  while((m=rx.exec(line))!==null){
+   if(m.index>last)parts.push({t:'txt',v:line.slice(last,m.index)});
+   const ans=(m[1]||m[2]||'').trim();
+   if(ans){
+    parts.push({t:'gap',v:ans});
+    words.push(ans);
+   }
+   last=rx.lastIndex;
+  }
+  if(last<line.length)parts.push({t:'txt',v:line.slice(last)});
+  if(parts.length)items.push(parts);
+ });
+ return{items,words};
+}
+
+function getMatchPairs(){
+ const out=[];
+ $('words').value.split('\n').forEach(line=>{
+  const trimmed=line.trim();
+  if(!trimmed)return;
+  const idx=trimmed.search(/\s+[-:;]\s+|\s*[:;]\s*/);
+  if(idx<=0)return;
+  const sep=trimmed.slice(idx).match(/^\s*[-:;]\s*/);
+  const left=trimmed.slice(0,idx).trim();
+  const right=trimmed.slice(idx+(sep?sep[0].length:1)).trim();
+  if(left&&right)out.push({left,right});
+ });
+ return out;
+}
+
+function getPairs(){
+ const seen=new Set(),out=[];
+ $('words').value.split('\n').forEach(line=>{
+  const trimmed=line.trim();
+  if(!trimmed)return;
+  const idx=trimmed.search(/\s*[-:;]\s*/);
+  let rawW=trimmed,clue='';
+  if(idx>0){
+   const sepMatch=trimmed.slice(idx).match(/^\s*[-:;]\s*/);
+   rawW=trimmed.slice(0,idx).trim();
+   clue=trimmed.slice(idx+(sepMatch?sepMatch[0].length:1)).trim();
+  }
+  const o=rawW.toUpperCase(),n=norm(o);
+  if(n.length>=2&&!seen.has(n)){
+   seen.add(n);
+   out.push({o,n,clue:clue||'Descubra esta palavra.'});
+  }
+ });
+ return out;
+}
+
+function getClassNames(firstOnlyFlag,allowClue){
+ const firstOnly=firstOnlyFlag!==undefined?firstOnlyFlag:$('firstOnly').checked;
+ const rawItems=$('words').value.split('\n').map(l=>{
+  let clean=l.replace(/^\s*\d+\s*[\.\-\)\:\t]+\s*/,'').replace(/\s+/g,' ').trim();
+  if(!clean)return null;
+  let namePart=clean,clue='';
+  if(allowClue){
+   const idx=clean.search(/\s+[-:;]\s+|\s*[:;]\s*/);
+   if(idx>0){
+    const sep=clean.slice(idx).match(/^\s*[-:;]\s*/);
+    namePart=clean.slice(0,idx).trim();
+    clue=clean.slice(idx+(sep?sep[0].length:1)).trim();
+   }
+  }
+  return{namePart,clue};
+ }).filter(Boolean);
+
+ if(!firstOnly){
+  const seen=new Set(),out=[];
+  rawItems.forEach(item=>{
+   const o=item.namePart.toUpperCase(),n=norm(o);
+   if(n&&!seen.has(n)){
+    seen.add(n);
+    out.push({o,n,clue:item.clue||`Começa com "${n[0]}" · ${n.length} letras`});
+   }
+  });
+  return out;
+ }
+
+ const parsed=rawItems.map(item=>{
+  const parts=item.namePart.toUpperCase().split(' ').filter(Boolean);
+  const first=parts[0]||'';
+  const rest=parts.slice(1).filter(p=>!PREP.has(norm(p)));
+  return{first,firstN:norm(first),rest,clue:item.clue};
+ }).filter(p=>p.firstN);
+
+ const firstCount={};
+ parsed.forEach(p=>firstCount[p.firstN]=(firstCount[p.firstN]||0)+1);
+
+ const usedN=new Set(),out=[];
+ parsed.forEach(p=>{
+  let label=p.first,code=p.firstN;
+  if(firstCount[p.firstN]>1&&p.rest.length){
+   const next=p.rest[0],init=norm(next).slice(0,1);
+   if(init&&!usedN.has(p.firstN+init)){label=`${p.first} ${init}.`;code=p.firstN+init}
+   else{label=`${p.first} ${next}`;code=p.firstN+norm(next)}
+  }
+  if(!usedN.has(code)){
+   usedN.add(code);
+   out.push({o:label,n:code,clue:p.clue||`Começa com "${code[0]}" · ${code.length} letras`});
+  }
+ });
+ return out;
+}
+
+/* ===== GERADORES ===== */
+function buildWS(list,size,hard){
+ size=Math.max(size,...list.map(w=>w.n.length));
+ const dirs=hard?[[0,1],[1,0],[1,1],[0,-1],[-1,0],[-1,-1],[1,-1],[-1,1]]:[[0,1],[1,0]];
+ const g=Array.from({length:size},()=>Array(size).fill('')),hit=new Set(),fail=[];
+ [...list].sort((a,b)=>b.n.length-a.n.length).forEach(w=>{
+  const L=w.n.length;let best=null,bestScore=-1;
+  for(let t=0;t<450;t++){
+   const d=dirs[Math.random()*dirs.length|0],r=Math.random()*size|0,c=Math.random()*size|0;
+   const er=r+d[0]*(L-1),ec=c+d[1]*(L-1);
+   if(er<0||er>=size||ec<0||ec>=size)continue;
+   let fits=true,cross=0;
+   for(let i=0;i<L;i++){
+    const ch=g[r+d[0]*i][c+d[1]*i];
+    if(ch&&ch!==w.n[i]){fits=false;break}
+    if(ch===w.n[i])cross++;
+   }
+   if(!fits)continue;
+   if(cross>bestScore){bestScore=cross;best={r,c,d};if(cross>=2)break}
+  }
+  if(best){
+   for(let i=0;i<L;i++){
+    const rr=best.r+best.d[0]*i,cc=best.c+best.d[1]*i;
+    g[rr][cc]=w.n[i];hit.add(rr+','+cc);
+   }
+  }else fail.push(w.o);
+ });
+ for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(!g[r][c])g[r][c]=AZ[Math.random()*26|0];
+ return{g,hit,fail,size};
+}
+
+function buildWSAuto(list,minSize,maxSize,hard){
+ const longest=Math.max(6,...list.map(w=>w.n.length));
+ const totalChars=list.reduce((s,w)=>s+w.n.length,0);
+ const est=Math.ceil(Math.sqrt(totalChars*2.15));
+ let start=Math.max(minSize,longest,est);
+ if(start>maxSize)start=Math.max(longest,maxSize);
+ let best=null;
+ for(let s=start;s<=Math.max(maxSize,longest);s+=2){
+  const res=buildWS(list,s,hard);
+  if(!best||res.fail.length<best.fail.length)best=res;
+  if(res.fail.length===0)return res;
+ }
+ if(best&&best.fail.length>0&&best.size<maxSize){
+  const res=buildWS(list,maxSize,hard);
+  if(res.fail.length<best.fail.length)best=res;
+ }
+ return best;
+}
+
+function buildCrosswordOnce(orderList){
+ const S=55,mid=27,board=Array.from({length:S},()=>Array(S).fill(null));
+ const placed=[];
+ const put=(w,r,c,dir)=>{
+  const dr=dir==='V'?1:0,dc=dir==='H'?1:0;
+  for(let i=0;i<w.n.length;i++)board[r+i*dr][c+i*dc]=w.n[i];
+  placed.push({...w,r,c,dir});
+ };
+ const canPlace=(word,r,c,dir)=>{
+  const L=word.length,dr=dir==='V'?1:0,dc=dir==='H'?1:0;
+  const er=r+(L-1)*dr,ec=c+(L-1)*dc;
+  if(r<1||c<1||er>=S-1||ec>=S-1)return false;
+  if(board[r-dr][c-dc]!==null||board[er+dr][ec+dc]!==null)return false;
+  let cross=0;
+  for(let i=0;i<L;i++){
+   const cr=r+i*dr,cc=c+i*dc,cur=board[cr][cc];
+   if(cur!==null){if(cur!==word[i])return false;cross++}
+   else{
+    if(dir==='H'&&(board[cr-1][cc]!==null||board[cr+1][cc]!==null))return false;
+    if(dir==='V'&&(board[cr][cc-1]!==null||board[cr][cc+1]!==null))return false;
+   }
+  }
+  return cross>0;
+ };
+
+ const first=orderList[0];
+ put(first,mid,mid-Math.floor(first.n.length/2),'H');
+ let rem=orderList.slice(1);
+ for(let pass=0;pass<4&&rem.length;pass++){
+  const nextRem=[];
+  rem.forEach(item=>{
+   let best=null,bestScore=-1e9;
+   placed.forEach(ex=>{
+    const td=ex.dir==='H'?'V':'H',dr=td==='V'?1:0,dc=td==='H'?1:0;
+    const edr=ex.dir==='V'?1:0,edc=ex.dir==='H'?1:0;
+    for(let ei=0;ei<ex.n.length;ei++){
+     const er=ex.r+ei*edr,ec=ex.c+ei*edc;
+     for(let wi=0;wi<item.n.length;wi++){
+      if(item.n[wi]!==ex.n[ei])continue;
+      const sr=er-wi*dr,sc=ec-wi*dc;
+      if(!canPlace(item.n,sr,sc,td))continue;
+      let cross=0;
+      for(let k=0;k<item.n.length;k++)if(board[sr+k*dr][sc+k*dc]===item.n[k])cross++;
+      const dist=Math.abs(sr-mid)+Math.abs(sc-mid);
+      const score=cross*25-dist+Math.random()*2;
+      if(score>bestScore){bestScore=score;best={r:sr,c:sc,dir:td}}
+     }
+    }
+   });
+   if(best)put(item,best.r,best.c,best.dir);
+   else nextRem.push(item);
+  });
+  rem=nextRem;
+ }
+
+ let minR=S,maxR=-1,minC=S,maxC=-1;
+ for(let r=0;r<S;r++)for(let c=0;c<S;c++)if(board[r][c]!==null){
+  minR=Math.min(minR,r);maxR=Math.max(maxR,r);minC=Math.min(minC,c);maxC=Math.max(maxC,c);
+ }
+ const rows=maxR-minR+1,cols=maxC-minC+1;
+ const grid=Array.from({length:rows},(_,r)=>Array.from({length:cols},(_,c)=>board[minR+r][minC+c]));
+ const nums=Array.from({length:rows},()=>Array(cols).fill(0));
+ placed.forEach(p=>{p.r-=minR;p.c-=minC});
+ placed.sort((a,b)=>a.r!==b.r?a.r-b.r:a.c-b.c);
+ const coordNum={},across=[],down=[];
+ let n=1;
+ placed.forEach(p=>{
+  const key=p.r+':'+p.c;
+  if(!coordNum[key]){coordNum[key]=n++;nums[p.r][p.c]=coordNum[key]}
+  const item={num:coordNum[key],o:p.o,n:p.n,clue:p.clue};
+  if(p.dir==='H')across.push(item);else down.push(item);
+ });
+ const bank=[...placed].map(p=>p.o).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ return{grid,nums,rows,cols,across,down,bank,fail:rem.map(x=>x.o)};
+}
+
+function buildCrossword(entries,maxWords=30){
+ const clean=entries.filter(e=>e.n.length>=2&&e.n.length<=18).sort((a,b)=>b.n.length-a.n.length).slice(0,maxWords);
+ if(!clean.length)return null;
+ let best=null,bestRank=1e12;
+ const tries=clean.length>10?28:12;
+ for(let t=0;t<tries;t++){
+  let order;
+  if(t===0)order=clean;
+  else{
+   const anchorIdx=t%Math.min(4,clean.length);
+   const anchor=clean[anchorIdx];
+   const rest=shuf(clean.filter((_,i)=>i!==anchorIdx));
+   order=[anchor,...rest];
+  }
+  const res=buildCrosswordOnce(order);
+  const rank=res.fail.length*100000+(res.rows*res.cols)+Math.abs(res.rows-res.cols)*12;
+  if(rank<bestRank){bestRank=rank;best=res}
+  if(res.fail.length===0&&t>=6)break;
+ }
+ return best;
+}
+
+function gridFontSize(size){
+ let base=10;
+ if(size<=12)base=20;
+ else if(size<=15)base=18;
+ else if(size<=18)base=15.5;
+ else if(size<=22)base=13.5;
+ else if(size<=26)base=11.5;
+ const mult=fontSize==='sm'?0.86:(fontSize==='lg'?1.16:1);
+ return +(base*mult).toFixed(1);
+}
+
+function buildBingoCards(list,cardCount,gridSize){
+ const need=gridSize===5?24:(gridSize*gridSize);
+ const names=list.map(x=>x.o);
+ const cards=[];
+ const seenSig=new Set();
+ for(let c=0;c<cardCount;c++){
+  let pick=null;
+  for(let t=0;t<30;t++){
+   const cand=shuf(names).slice(0,Math.min(need,names.length));
+   while(cand.length<need)cand.push(names[Math.random()*names.length|0]);
+   const sig=cand.join('|');
+   if(!seenSig.has(sig)){seenSig.add(sig);pick=cand;break}
+   pick=cand;
+  }
+  const cells=[];
+  let idx=0;
+  for(let r=0;r<gridSize;r++){
+   const row=[];
+   for(let col=0;col<gridSize;col++){
+    if(gridSize===5&&r===2&&col===2)row.push('★ LIVRE');
+    else row.push(pick[idx++]||'');
+   }
+   cells.push(row);
+  }
+  cards.push({num:c+1,cells});
+ }
+ return{cards,gridSize,allNames:[...names].sort((a,b)=>a.localeCompare(b,'pt-BR'))};
+}
+
+function updateCounter(){
+ if(!mode)return;
+ if(mode==='fb'){
+  const fb=getFillBlanks();
+  $('itemCount').textContent=`${fb.words.length} ${fb.words.length===1?'lacuna':'lacunas'}`;
+  return;
+ }
+ if(mode==='tf'){
+  const tf=getTrueFalse();
+  $('itemCount').textContent=`${tf.length} ${tf.length===1?'frase':'frases'}`;
+  return;
+ }
+ if(mode==='cg'){
+  const cg=getClassifyGroups();
+  $('itemCount').textContent=`${cg.groups.length} ${cg.groups.length===1?'coluna':'colunas'} · ${cg.allItems.length} itens`;
+  return;
+ }
+ if(mode==='co'){
+  const co=getOrderSteps();
+  $('itemCount').textContent=`${co.length} ${co.length===1?'etapa':'etapas'}`;
+  return;
+ }
+ if(mode==='bgt'){
+  const bList=getClassNames($('bgtFirstOnly').checked,false);
+  $('itemCount').textContent=`${bList.length} ${bList.length===1?'aluno':'alunos'}`;
+  return;
+ }
+ const list=mode==='cl'?getClassNames($('firstOnly').checked,false):(mode==='cwt'?getClassNames($('cwtFirstOnly').checked,true):(mode==='mc'?getMatchPairs():((mode==='cw'||mode==='hm')?getPairs():getWords())));
+ const isTurma=mode==='cl'||mode==='cwt';
+ const unit=isTurma?(list.length===1?'aluno':'alunos'):(mode==='mc'?(list.length===1?'par':'pares'):(list.length===1?'item':'itens'));
+ $('itemCount').textContent=`${list.length} ${unit}`;
+}
+
+function scrambleWord(word,keepFirst,keepLast){
+ const chars=word.split('');
+ const L=chars.length;
+ if(L<=2)return chars;
+ const fixFirst=keepFirst&&L>=3;
+ const fixLast=keepLast&&L>=4;
+ const start=fixFirst?1:0;
+ const end=fixLast?L-1:L;
+ const middle=chars.slice(start,end);
+ const origMid=middle.join('');
+ const canChange=new Set(middle).size>1;
+ let mixed=[...middle];
+ if(canChange){
+  for(let t=0;t<30;t++){
+   mixed=shuf(middle);
+   if(mixed.join('')!==origMid)break;
+  }
+ }
+ return[
+  ...(fixFirst?[chars[0]]:[]),
+  ...mixed,
+  ...(fixLast?[chars[L-1]]:[])
+ ];
+}
+
+function generate(){
+ if(!mode)return;
+ if(mode==='fb'){
+  const fb=getFillBlanks();
+  updateCounter();
+  if(!fb.items.length){D=null;render();return}
+  D={items:fb.items,bank:shuf(fb.words)};
+  render();saveStore();return;
+ }
+ if(mode==='tf'){
+  const tf=getTrueFalse();
+  updateCounter();
+  if(!tf.length){D=null;render();return}
+  D={items:$('tfShuffle').checked?shuf(tf):tf};
+  render();saveStore();return;
+ }
+ if(mode==='cg'){
+  const cg=getClassifyGroups();
+  updateCounter();
+  if(!cg.groups.length){D=null;render();return}
+  D={groups:cg.groups,bank:shuf(cg.allItems)};
+  render();saveStore();return;
+ }
+ if(mode==='co'){
+  const steps=getOrderSteps();
+  updateCounter();
+  if(!steps.length){D=null;render();return}
+  let mixed=shuf(steps);
+  if(steps.length>2){
+   for(let t=0;t<25;t++){
+    const cand=shuf(steps);
+    if(cand.filter((x,i)=>x.pos===i+1).length===0){mixed=cand;break}
+   }
+  }
+  const labeled=mixed.map((it,i)=>({...it,code:AZ[i]||String(i+1)}));
+  const correctTrail=[...labeled].sort((a,b)=>a.pos-b.pos).map(x=>x.code);
+  D={items:labeled,correctTrail};
+  render();saveStore();return;
+ }
+ if(mode==='bgt'){
+  const list=getClassNames($('bgtFirstOnly').checked,false);
+  updateCounter();
+  if(list.length<4){D=null;render();return}
+  const count=Math.min(60,Math.max(4,+$('bgtCount').value||12));
+  const size=Math.min(5,Math.max(3,+$('bgtSize').value||4));
+  D=buildBingoCards(list,count,size);
+  render();saveStore();return;
+ }
+ const list=mode==='cl'?getClassNames($('firstOnly').checked,false):(mode==='cwt'?getClassNames($('cwtFirstOnly').checked,true):(mode==='mc'?getMatchPairs():((mode==='cw'||mode==='hm')?getPairs():getWords())));
+ updateCounter();
+ if(!list.length){D=null;render();return}
+
+ if(mode==='ws'){
+  const hard=$('hard').checked;
+  const req=Math.min(30,Math.max(6,+$('size').value||12));
+  const built=$('autosize').checked?buildWSAuto(list,req,30,hard):buildWS(list,req,hard);
+  D={boards:[{list,...built,part:''}]};
+ }else if(mode==='cl'){
+  const hard=$('hardCl').checked;
+  const split=$('split2').checked&&list.length>=12;
+  $('twoUpWrap').classList.toggle('hidden',split);
+  if(split){
+   $('twoUp').checked=false;
+   const mid=Math.ceil(list.length/2);
+   const l1=list.slice(0,mid),l2=list.slice(mid);
+   D={boards:[
+    {list:l1,...buildWSAuto(l1,14,24,hard),part:' (Parte 1 de 2)'},
+    {list:l2,...buildWSAuto(l2,14,24,hard),part:' (Parte 2 de 2)'}
+   ]};
+  }else{
+   D={boards:[{list,...buildWSAuto(list,14,30,hard),part:''}]};
+  }
+ }else if(mode==='cw'){
+  D={boards:[{...buildCrossword(list,16),part:''}]};
+ }else if(mode==='cwt'){
+  const split=$('cwtSplit2').checked&&list.length>=12;
+  $('twoUpWrap').classList.toggle('hidden',split);
+  if(split){
+   $('twoUp').checked=false;
+   const mid=Math.ceil(list.length/2);
+   const l1=list.slice(0,mid),l2=list.slice(mid);
+   D={boards:[
+    {...buildCrossword(l1,25),part:' (Parte 1 de 2)'},
+    {...buildCrossword(l2,25),part:' (Parte 2 de 2)'}
+   ]};
+  }else{
+   D={boards:[{...buildCrossword(list,30),part:''}]};
+  }
+ }else if(mode==='co'){
+  const trail=$('coTrail').checked;
+  h+='<div class="co-list">';
+  D.items.forEach(it=>{
+   if(trail){
+    h+=`<div class="co-card"><span class="co-code">[${it.code}]</span><span>${esc(it.text)}</span></div>`;
+   }else{
+    h+=`<div class="co-card"><span class="co-box${a?' ans':''}">(${a?it.pos:'\u00A0\u00A0\u00A0'})</span><span>${esc(it.text)}</span></div>`;
+   }
+  });
+  h+='</div>';
+  if(trail){
+   h+='<div class="co-trail">'+D.correctTrail.map(code=>`<span class="co-slot">${a?code:'\u00A0'}</span>`).join('<span>→</span>')+'</div>';
+  }
+ }else if(mode==='cg'){
+  const showLines=$('cgLines').checked;
+  const maxRows=Math.max(3,...D.groups.map(g=>g.items.length))+1;
+  h+='<div class="cg-bank">'+D.bank.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>';
+  h+='<table class="cg-table"><thead><tr>'+D.groups.map(g=>`<th>${esc(g.name)}</th>`).join('')+'</tr></thead><tbody><tr>';
+  D.groups.forEach(g=>{
+   if(a){
+    h+='<td>'+g.items.map(it=>`<div class="cg-row-line cg-ans">${esc(it)}</div>`).join('')+'</td>';
+   }else if(showLines){
+    let cells='';
+    for(let r=0;r<maxRows;r++)cells+='<div class="cg-row-line">\u00A0</div>';
+    h+=`<td>${cells}</td>`;
+   }else{
+    h+=`<td style="height:${maxRows*28}px"></td>`;
+   }
+  });
+  h+='</tr></tbody></table>';
+ }else if(mode==='tf'){
+  const showJust=$('tfJust').checked;
+  h+='<div class="tf-list">';
+  D.items.forEach((it,i)=>{
+   h+=`<div class="tf-item"><span class="tf-box${a?' ans':''}">(${a?it.ans:'\u00A0\u00A0\u00A0'})</span><div><strong>${i+1}.</strong> ${esc(it.text)}</div></div>`;
+  });
+  h+='</div>';
+  if(showJust){
+   const falses=D.items.map((it,i)=>({...it,num:i+1})).filter(it=>it.ans==='F');
+   h+='<div class="tf-just"><p class="tf-just-title">Justifique ou corrija as afirmações falsas:</p>';
+   if(a){
+    const notes=falses.map(f=>`<div><strong>${f.num}.</strong> ${esc(f.correction||'Afirmação falsa (corrigir conforme o conteúdo).')}</div>`).join('');
+    h+=`<div class="tf-ans-note">${notes||'Nenhuma afirmação falsa.'}</div>`;
+   }else{
+    const lines=Math.max(3,Math.min(8,falses.length*2));
+    for(let k=0;k<lines;k++)h+='<div class="tf-line"></div>';
+   }
+   h+='</div>';
+  }
+ }else if(mode==='fb'){
+  const showBank=$('fbBank').checked;
+  const showNum=$('fbNum').checked;
+  if(showBank&&D.bank&&D.bank.length){
+   h+='<div class="fb-bank">'+D.bank.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>';
+  }
+  h+='<div class="fb-list" style="margin-top:10px">';
+  D.items.forEach((parts,i)=>{
+   const lineHtml=parts.map(p=>{
+    if(p.t==='txt')return esc(p.v);
+    const minW=Math.max(78,Math.min(220,p.v.length*11+18));
+    return `<span class="fb-blank" style="min-width:${minW}px">${a?esc(p.v):'\u00A0'}</span>`;
+   }).join('');
+   h+=`<p class="fb-item">${showNum?`<span class="fb-num">${i+1}.</span>`:''}${lineHtml}</p>`;
+  });
+  h+='</div>';
+ }else if(mode==='mc'){
+  const indexed=list.map((p,i)=>({idx:i,left:p.left,right:p.right}));
+  let rightCol=shuf(indexed);
+  if(indexed.length>2){
+   for(let t=0;t<25;t++){
+    const cand=shuf(indexed);
+    const samePos=cand.filter((x,pos)=>x.idx===pos).length;
+    if(samePos===0){rightCol=cand;break}
+   }
+  }
+  D={leftCol:indexed,rightCol};
+ }else if(mode==='hm'){
+  D={list};
+ }else if(mode==='ci'){
+  const s=shuf(SYM),map={};AZ.split('').forEach((l,i)=>map[l]=s[i]);
+  D={list,map};
+ }else{
+  const keepFirst=$('scFirst').checked;
+  const keepLast=$('scLast').checked;
+  D={list,keepFirst,keepLast,sc:list.map(w=>scrambleWord(w.n,keepFirst,keepLast))};
+ }
+ render();
+ saveStore();
+}
+
+/* ===== RENDERIZAÇÃO ===== */
+function renderHeader(showHd){
+ return showHd?'<div class="hd"><span>Nome: ______________________________</span><span>Data: ____/____/______</span></div>':'';
+}
+
+function renderGallowsSvg(){
+ return `<svg width="66" height="76" viewBox="0 0 66 76" fill="none" stroke="#1f2a37" stroke-width="3" stroke-linecap="round">
+  <line x1="6" y1="72" x2="42" y2="72"/>
+  <line x1="18" y1="72" x2="18" y2="8"/>
+  <line x1="18" y1="8" x2="48" y2="8"/>
+  <line x1="18" y1="20" x2="30" y2="8"/>
+  <line x1="48" y1="8" x2="48" y2="18"/>
+ </svg>`;
+}
+
+function buildSingleSheetInner(bOrData,title,a,showHd){
+ let h=renderHeader(showHd);
+ const part=bOrData&&bOrData.part?bOrData.part:'';
+ const cleanTitle=(title||'').trim();
+ if(cleanTitle||part)h+=`<h1>${esc(cleanTitle)}${esc(part)}</h1>`;
+
+ if(mode==='ws'||mode==='cl'){
+  const b=bOrData;
+  const fs=gridFontSize(b.size);
+  const maxW=b.size>=18?'100%':`${b.size*40}px`;
+  const wlClass=b.list.length>=22?'wl compact':(b.list.length>=13?'wl medium':'wl');
+  h+=`<p class="ins">${mode==='cl'?'Encontre no quadro o nome de todos os colegas da turma.':'Encontre no quadro as palavras da lista.'}</p>`;
+  h+=`<div class="grid" style="grid-template-columns:repeat(${b.size},1fr);max-width:${maxW};font-size:${fs}px">`;
+  b.g.forEach((row,r)=>row.forEach((ch,c)=>{h+=`<div${a&&b.hit.has(r+','+c)?' class="hit"':''}>${ch}</div>`}));
+  h+=`</div><div class="${wlClass}">`+b.list.map(w=>`<span>☐ ${esc(w.o)}</span>`).join('')+'</div>';
+  if(b.fail.length)h+=`<p class="msg">⚠️ Não coube: ${esc(b.fail.join(', '))}. Aumente o quadro ou divida em 2 folhas.</p>`;
+ }else if(mode==='cw'||mode==='cwt'){
+  const cw=bOrData;
+  const isTurma=mode==='cwt';
+  h+=`<p class="ins">${isTurma?'Complete a cruzadinha com os nomes dos colegas da turma.':'Preencha a cruzadinha usando as dicas horizontais e verticais.'}</p>`;
+  const dim=Math.max(cw.cols,cw.rows);
+  const baseCell=dim>26?16:(dim>20?20:(dim>15?25:(dim>12?28:32)));
+  const cellPx=Math.round(baseCell*(fontSize==='sm'?0.86:(fontSize==='lg'?1.15:1)));
+  const numPx=cellPx<=20?7:9;
+  h+='<table class="cw-table">';
+  cw.grid.forEach((row,r)=>{
+   h+='<tr>';
+   row.forEach((cell,c)=>{
+    if(cell===null)h+=`<td class="cw-empty" style="width:${cellPx}px;height:${cellPx}px"></td>`;
+    else{
+     const num=cw.nums[r][c]?`<span class="cw-num" style="font-size:${numPx}px">${cw.nums[r][c]}</span>`:'';
+     const val=a?`<span class="cw-ans">${cell}</span>`:'';
+     h+=`<td class="cw-cell" style="width:${cellPx}px;height:${cellPx}px;font-size:${Math.round(cellPx*0.56)}px">${num}${val}</td>`;
+    }
+   });
+   h+='</tr>';
+  });
+  h+='</table>';
+  if(isTurma&&$('cwtBank').checked&&cw.bank&&cw.bank.length){
+   const wlClass=cw.bank.length>=20?'wl compact':(cw.bank.length>=11?'wl medium':'wl');
+   h+=`<div class="${wlClass}" style="margin-bottom:12px">`+cw.bank.map(n=>`<span>☐ ${esc(n)}</span>`).join('')+'</div>';
+  }
+  h+='<div class="cw-clues">';
+  h+='<div><h4>Horizontais</h4><ul>'+cw.across.map(x=>`<li><strong>${x.num}.</strong> ${esc(x.clue)} ${a?`<strong style="color:#d11">[${esc(x.o)}]</strong>`:`(${x.n.length})`}</li>`).join('')+'</ul></div>';
+  h+='<div><h4>Verticais</h4><ul>'+cw.down.map(x=>`<li><strong>${x.num}.</strong> ${esc(x.clue)} ${a?`<strong style="color:#d11">[${esc(x.o)}]</strong>`:`(${x.n.length})`}</li>`).join('')+'</ul></div>';
+  h+='</div>';
+  if(cw.fail&&cw.fail.length)h+=`<p class="msg">⚠️ Não cruzou com os demais: ${esc(cw.fail.join(', '))}. ${isTurma?'Tente ativar "Dividir em 2 folhas".':''}</p>`;
+ }else if(mode==='co'){
+  const trail=$('coTrail').checked;
+  h+='<div class="co-list">';
+  D.items.forEach(it=>{
+   if(trail){
+    h+=`<div class="co-card"><span class="co-code">[${it.code}]</span><span>${esc(it.text)}</span></div>`;
+   }else{
+    h+=`<div class="co-card"><span class="co-box${a?' ans':''}">(${a?it.pos:'\u00A0\u00A0\u00A0'})</span><span>${esc(it.text)}</span></div>`;
+   }
+  });
+  h+='</div>';
+  if(trail){
+   h+='<div class="co-trail">'+D.correctTrail.map(code=>`<span class="co-slot">${a?code:'\u00A0'}</span>`).join('<span>→</span>')+'</div>';
+  }
+ }else if(mode==='cg'){
+  const showLines=$('cgLines').checked;
+  const maxRows=Math.max(3,...D.groups.map(g=>g.items.length))+1;
+  h+='<div class="cg-bank">'+D.bank.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>';
+  h+='<table class="cg-table"><thead><tr>'+D.groups.map(g=>`<th>${esc(g.name)}</th>`).join('')+'</tr></thead><tbody><tr>';
+  D.groups.forEach(g=>{
+   if(a){
+    h+='<td>'+g.items.map(it=>`<div class="cg-row-line cg-ans">${esc(it)}</div>`).join('')+'</td>';
+   }else if(showLines){
+    let cells='';
+    for(let r=0;r<maxRows;r++)cells+='<div class="cg-row-line">\u00A0</div>';
+    h+=`<td>${cells}</td>`;
+   }else{
+    h+=`<td style="height:${maxRows*28}px"></td>`;
+   }
+  });
+  h+='</tr></tbody></table>';
+ }else if(mode==='tf'){
+  const showJust=$('tfJust').checked;
+  h+='<div class="tf-list">';
+  D.items.forEach((it,i)=>{
+   h+=`<div class="tf-item"><span class="tf-box${a?' ans':''}">(${a?it.ans:'\u00A0\u00A0\u00A0'})</span><div><strong>${i+1}.</strong> ${esc(it.text)}</div></div>`;
+  });
+  h+='</div>';
+  if(showJust){
+   const falses=D.items.map((it,i)=>({...it,num:i+1})).filter(it=>it.ans==='F');
+   h+='<div class="tf-just"><p class="tf-just-title">Justifique ou corrija as afirmações falsas:</p>';
+   if(a){
+    const notes=falses.map(f=>`<div><strong>${f.num}.</strong> ${esc(f.correction||'Afirmação falsa (corrigir conforme o conteúdo).')}</div>`).join('');
+    h+=`<div class="tf-ans-note">${notes||'Nenhuma afirmação falsa.'}</div>`;
+   }else{
+    const lines=Math.max(3,Math.min(8,falses.length*2));
+    for(let k=0;k<lines;k++)h+='<div class="tf-line"></div>';
+   }
+   h+='</div>';
+  }
+ }else if(mode==='fb'){
+  const showBank=$('fbBank').checked;
+  const showNum=$('fbNum').checked;
+  if(showBank&&D.bank&&D.bank.length){
+   h+='<div class="fb-bank">'+D.bank.map(w=>`<span>${esc(w)}</span>`).join('')+'</div>';
+  }
+  h+='<div class="fb-list" style="margin-top:10px">';
+  D.items.forEach((parts,i)=>{
+   const lineHtml=parts.map(p=>{
+    if(p.t==='txt')return esc(p.v);
+    const minW=Math.max(78,Math.min(220,p.v.length*11+18));
+    return `<span class="fb-blank" style="min-width:${minW}px">${a?esc(p.v):'\u00A0'}</span>`;
+   }).join('');
+   h+=`<p class="fb-item">${showNum?`<span class="fb-num">${i+1}.</span>`:''}${lineHtml}</p>`;
+  });
+  h+='</div>';
+ }else if(mode==='mc'){
+  const useLetters=$('mcLetters').checked;
+  const useDots=$('mcDots').checked;
+  const tag=i=>useLetters?(AZ[i]||String(i+1)):String(i+1);
+  h+=`<div class="mc-grid${useDots?' dots':''}" style="margin-top:12px">`;
+  for(let i=0;i<D.leftCol.length;i++){
+   const L=D.leftCol[i],R=D.rightCol[i];
+   const codeL=tag(L.idx),codeR=tag(R.idx);
+   h+=`<div class="mc-box">${useDots?'':`<span class="mc-badge">(${codeL})</span>`}<span>${esc(L.left)}</span>${useDots?`<span class="mc-dot-r"></span>${a?`<span class="mc-ans-tag">[${codeL}]</span>`:''}`:''}</div>`;
+   if(useDots){
+    h+=`<div class="mc-box"><span class="mc-dot-l"></span><span>${esc(R.right)}</span>${a?`<span class="mc-ans-tag">[${codeR}]</span>`:''}</div>`;
+   }else{
+    h+=`<div class="mc-box"><span class="mc-paren${a?' ans':''}">(${a?codeR:'\u00A0\u00A0\u00A0'})</span><span>${esc(R.right)}</span></div>`;
+   }
+  }
+  h+='</div>';
+ }else if(mode==='hm'){
+  const showAlpha=$('hmAlpha').checked,showClue=$('hmClue').checked;
+  h+='<p class="ins">Descubra as palavras antes de completar o desenho na forca. Risque as letras já tentadas.</p>';
+  h+='<div class="hm-grid">';
+  D.list.forEach((w,idx)=>{
+   const slots=w.n.split('').map(ch=>`<span class="hm-slot">${a?ch:''}</span>`).join('');
+   const alpha=showAlpha?'<div class="hm-alpha">'+AZ.split('').map(l=>`<span>${l}</span>`).join('')+'</div>':'';
+   h+=`<div class="hm-card"><div class="hm-top">${renderGallowsSvg()}<div class="hm-info"><strong>Palavra ${idx+1}</strong> (${w.n.length} letras)${showClue?`<div class="hm-clue"><strong>Dica:</strong> ${esc(w.clue)}</div>`:''}<div class="hm-slots">${slots}</div></div></div>${alpha}</div>`;
+  });
+  h+='</div>';
+ }else if(mode==='ci'){
+  h+='<p class="ins">Use a chave para descobrir cada palavra secreta.</p>';
+  const used=[...new Set(D.list.flatMap(w=>w.n.split('')))].sort();
+  h+='<div class="keys">'+used.map(l=>`<div class="kb"><b>${D.map[l]}</b><i>${l}</i></div>`).join('')+'</div>';
+  D.list.forEach((w,i)=>{
+   h+=`<div class="row"><span class="num">${i+1}.</span>`+w.n.split('').map(l=>`<div class="cl"><b>${D.map[l]}</b><u${a?' class="red"':''}>${a?l:''}</u></div>`).join('')+'</div>';
+  });
+ }else if(mode==='sc'){
+  const kf=D.keepFirst,kl=D.keepLast;
+  let tip='As letras estão embaralhadas. Escreva a palavra certa.';
+  if(kf&&kl)tip='As letras do meio estão embaralhadas. A 1ª e a última letras já estão no lugar certo!';
+  else if(kf)tip='As letras estão embaralhadas. Dica: a 1ª letra já está no lugar certo!';
+  else if(kl)tip='As letras estão embaralhadas. Dica: a última letra já está no lugar certo!';
+  h+=`<p class="ins">${tip}</p>`;
+  D.list.forEach((w,i)=>{
+   const letters=D.sc[i];
+   const L=letters.length;
+   const scHtml=letters.map((ch,idx)=>{
+    const isFix=(kf&&L>=3&&idx===0)||(kl&&L>=4&&idx===L-1);
+    return isFix?`<span class="fix">${ch}</span>`:ch;
+   }).join(' ');
+   h+=`<div class="row"><span class="num">${i+1}.</span><span class="sc">${scHtml}</span><span class="ln">${a?esc(w.o):''}</span></div>`;
+  });
+ }
+ return h;
+}
+
+function render(){
+ const a=$('ans').checked,showHd=$('showHd').checked,twoUp=$('twoUp').checked,s=$('sheet'),title=$('title').value;
+ const fsCls=`fs-${fontSize}`;
+ if(!D){
+  s.innerHTML=`<div class="sheet ${fsCls}">${renderHeader(showHd)}<p class="msg">${mode==='bgt'?'Digite pelo menos 4 nomes de alunos para montar o bingo.':'Preencha os itens ao lado e clique em “Gerar nova atividade”.'}</p></div>`;
+  return;
+ }
+
+ if(mode==='bgt'){
+  const pages=[];
+  const cleanTitle=(title||'Bingo da turma').trim();
+  for(let i=0;i<D.cards.length;i+=4){
+   const slice=D.cards.slice(i,i+4);
+   let inner='<div class="bgt-grid">';
+   slice.forEach(card=>{
+    inner+=`<div class="bgt-card"><div class="bgt-card-hd"><span class="bgt-card-title">${esc(cleanTitle)}</span><span class="bgt-card-num">Cartela #${card.num}</span></div>`;
+    inner+=`<table class="bgt-table s${D.gridSize}">`;
+    card.cells.forEach(row=>{
+     inner+='<tr>'+row.map(cell=>`<td${cell==='★ LIVRE'?' class="bgt-free"':''}>${esc(cell)}</td>`).join('')+'</tr>';
+    });
+    inner+='</table></div>';
+   });
+   inner+='</div>';
+   pages.push(`<div class="sheet ${fsCls}${pages.length>0?' page-break':''}">${inner}</div>`);
+  }
+  if($('bgtDraw').checked){
+   const drawHtml=`<h1>✂ Folha de Sorteio — ${esc(cleanTitle)}</h1><p class="ins">Recorte os nomes abaixo para sortear durante o bingo (${D.allNames.length} alunos).</p><div class="bgt-draw-grid">`+D.allNames.map(n=>`<div class="bgt-draw-chip">${esc(n)}</div>`).join('')+'</div>';
+   pages.push(`<div class="sheet ${fsCls} page-break">${drawHtml}</div>`);
+  }
+  s.innerHTML=pages.join('');
+  return;
+ }
+
+ if(D.boards&&D.boards.length>1){
+  s.innerHTML=D.boards.map((b,idx)=>`<div class="sheet ${fsCls}${idx>0?' page-break':''}">${buildSingleSheetInner(b,title,a,showHd)}</div>`).join('');
+  return;
+ }
+
+ const inner=buildSingleSheetInner(D.boards?D.boards[0]:D,title,a,showHd);
+ if(twoUp){
+  s.innerHTML=`<div class="sheet ${fsCls}"><div class="two-up-grid"><div class="two-up-col">${inner}</div><div class="two-up-col">${inner}</div></div></div>`;
+ }else{
+  s.innerHTML=`<div class="sheet ${fsCls}">${inner}</div>`;
+ }
+}
+
+/* ===== EXPORTAR PNG / COPIAR PARA WORD ===== */
+async function sheetElementToPngBlob(sheetEl){
+ const prevMin=sheetEl.style.minHeight;
+ const prevPad=sheetEl.style.padding;
+ sheetEl.style.minHeight='0';
+ sheetEl.style.padding='18px 22px';
+ const rect=sheetEl.getBoundingClientRect();
+ const w=Math.ceil(sheetEl.offsetWidth||rect.width||760);
+ const h=Math.ceil(Math.max(sheetEl.scrollHeight,rect.height));
+ sheetEl.style.minHeight=prevMin;
+ sheetEl.style.padding=prevPad;
+ const css=$('app-styles').textContent.replace(/\]\]>/g,'');
+ const clone=sheetEl.cloneNode(true);
+ const xhtml=new XMLSerializer().serializeToString(clone);
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+  <foreignObject width="100%" height="100%">
+   <div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px;background:#ffffff;margin:0;padding:0;font-family:'Trebuchet MS','Segoe UI',Arial,sans-serif;color:#1f2a37">
+    <style><![CDATA[${css} .sheet{box-shadow:none!important;min-height:0!important;background:#ffffff!important;border-radius:0!important;padding:18px 22px!important;}]]></style>
+    ${xhtml}
+   </div>
+  </foreignObject>
+ </svg>`;
+
+ const img=new Image();
+ const dataUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+ await new Promise((resolve,reject)=>{
+  img.onload=resolve;
+  img.onerror=()=>reject(new Error('Falha ao gerar imagem da atividade.'));
+  img.src=dataUrl;
+ });
+
+ const scale=2;
+ const canvas=document.createElement('canvas');
+ canvas.width=w*scale;
+ canvas.height=h*scale;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='#ffffff';
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.scale(scale,scale);
+ ctx.drawImage(img,0,0,w,h);
+
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+ if(!blob)throw new Error('Não foi possível gerar o arquivo PNG.');
+ return blob;
+}
+
+async function downloadPng(){
+ const sheets=Array.from($('sheet').querySelectorAll('.sheet'));
+ if(!sheets.length||!D)return;
+ try{
+  const baseName=(norm($('title').value)||'atividade').toLowerCase();
+  for(let i=0;i<sheets.length;i++){
+   const blob=await sheetElementToPngBlob(sheets[i]);
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+   a.href=url;
+   a.download=sheets.length>1?`${baseName}-parte-${i+1}.png`:`${baseName}.png`;
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  showToast(sheets.length>1?'✅ Imagens PNG baixadas (2 partes)!':'✅ Imagem PNG baixada!');
+ }catch(e){
+  showToast('⚠️ Erro ao gerar imagem: '+(e&&e.message?e.message:'tente novamente.'));
+ }
+}
+
+async function copyImage(){
+ const sheetEl=$('sheet').querySelector('.sheet');
+ if(!sheetEl||!D)return;
+ const btn=$('btnCopy');
+ const oldTxt=btn.textContent;
+ btn.disabled=true;
+ btn.textContent='⏳ Copiando...';
+ try{
+  if(navigator.clipboard&&window.ClipboardItem){
+   try{
+    await navigator.clipboard.write([
+     new ClipboardItem({'image/png':sheetElementToPngBlob(sheetEl)})
+    ]);
+   }catch(_){
+    const blob=await sheetElementToPngBlob(sheetEl);
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+   }
+   btn.textContent='✅ Copiado!';
+   showToast('✅ Imagem copiada! Agora cole (Ctrl+V) no Word ou Docs.');
+   setTimeout(()=>{btn.textContent=oldTxt;btn.disabled=false},1800);
+   return;
+  }
+  await downloadPng();
+  showToast('ℹ️ Seu navegador não permite cópia direta — baixamos o PNG!');
+ }catch(e){
+  showToast('⚠️ Não foi possível copiar direto — baixamos o PNG para você colar!');
+  await downloadPng();
+ }
+ btn.textContent=oldTxt;
+ btn.disabled=false;
+}
+
+/* ===== NAVEGAÇÃO ===== */
+function openActivity(m){
+ if(mode)saveStore();
+ mode=m;
+ const info=META[m];
+ const isTurma=m==='cl'||m==='cwt'||m==='bgt';
+ $('home').classList.add('hidden');
+ $('studio').classList.remove('hidden');
+ $('btnBack').classList.remove('hidden');
+ $('btnBonusTop').classList.toggle('active',isTurma);
+ $('turmaSwitch').classList.toggle('hidden',!isTurma);
+ document.querySelectorAll('#turmaSwitch button').forEach(b=>b.classList.toggle('on',b.dataset.turma===m));
+ $('studioTitle').textContent=isTurma?'🎁 Bônus: Minha Turma':info.name;
+ $('wordsLbl').textContent=info.lbl;
+ $('wordsHint').textContent=info.hint;
+ $('title').value=store[m].t;
+ $('words').value=isTurma?(store.cl.w||store.cwt.w||store.bgt.w):store[m].w;
+
+ $('optws').classList.toggle('hidden',m!=='ws');
+ $('optcl').classList.toggle('hidden',m!=='cl');
+ $('optcwt').classList.toggle('hidden',m!=='cwt');
+ $('optbgt').classList.toggle('hidden',m!=='bgt');
+ $('opthm').classList.toggle('hidden',m!=='hm');
+ $('optsc').classList.toggle('hidden',m!=='sc');
+ $('optmc').classList.toggle('hidden',m!=='mc');
+ $('optfb').classList.toggle('hidden',m!=='fb');
+ $('opttf').classList.toggle('hidden',m!=='tf');
+ $('optcg').classList.toggle('hidden',m!=='cg');
+ $('optco').classList.toggle('hidden',m!=='co');
+ $('showHdWrap').classList.toggle('hidden',m==='bgt');
+ $('ansWrap').classList.toggle('hidden',m==='bgt');
+ $('twoUpWrap').classList.toggle('hidden',m==='bgt');
+ if(m==='bgt')$('twoUp').checked=false;
+ $('ans').checked=false;
+ $('toast').classList.add('hidden');
+ generate();
+}
+
+function goHome(){
+ saveStore();
+ mode=null;
+ $('studio').classList.add('hidden');
+ $('btnBack').classList.add('hidden');
+ $('btnBonusTop').classList.remove('active');
+ $('home').classList.remove('hidden');
+}
+
+document.querySelectorAll('.hub-card').forEach(c=>c.onclick=()=>openActivity(c.dataset.open));
+document.querySelectorAll('#turmaSwitch button').forEach(b=>b.onclick=()=>openActivity(b.dataset.turma));
+function syncFsButtons(){
+ document.querySelectorAll('#fsSwitch button').forEach(b=>b.classList.toggle('on',b.dataset.fs===fontSize));
+}
+document.querySelectorAll('#fsSwitch button').forEach(b=>b.onclick=()=>{
+ fontSize=b.dataset.fs;
+ syncFsButtons();
+ saveStore();
+ render();
+});
+syncFsButtons();
+$('btnBonusTop').onclick=()=>openActivity((mode==='cwt'||mode==='bgt')?mode:'cl');
+$('btnBonusBanner').onclick=()=>openActivity('cl');
+$('btnBack').onclick=goHome;
+$('goHome').onclick=goHome;
+$('gen').onclick=generate;
+$('ans').onchange=render;
+$('showHd').onchange=render;
+$('twoUp').onchange=render;
+$('title').oninput=()=>{saveStore();render()};
+$('words').oninput=updateCounter;
+$('autosize').onchange=generate;
+$('hard').onchange=generate;
+$('firstOnly').onchange=generate;
+$('split2').onchange=generate;
+$('hardCl').onchange=generate;
+$('cwtFirstOnly').onchange=generate;
+$('cwtBank').onchange=render;
+$('cwtSplit2').onchange=generate;
+$('bgtCount').onchange=generate;
+$('bgtSize').onchange=generate;
+$('bgtFirstOnly').onchange=generate;
+$('bgtDraw').onchange=render;
+$('hmAlpha').onchange=render;
+$('hmClue').onchange=render;
+$('scFirst').onchange=generate;
+$('scLast').onchange=generate;
+$('mcLetters').onchange=render;
+$('mcDots').onchange=render;
+$('fbBank').onchange=render;
+$('fbNum').onchange=render;
+$('tfShuffle').onchange=generate;
+$('tfJust').onchange=render;
+$('cgLines').onchange=render;
+$('coTrail').onchange=render;
+$('btnPng').onclick=downloadPng;
+$('btnCopy').onclick=copyImage;
+$('prt').onclick=()=>window.print();
+</script>
+</body>
+</html>
