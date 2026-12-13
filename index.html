@@ -88,8 +88,8 @@ h1{text-align:center;margin:2px 0 8px;font-size:19px;color:var(--ink)}
 .ins{text-align:center;margin:0 0 10px;font-size:13.5px;color:#374151}
 
 /* Caça-palavras e Caça da turma */
-.grid{display:grid;margin:0 auto 14px;border:3px solid var(--ink);width:100%;background:#fff}
-.grid div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-weight:700;border:1px solid #c9d3e3;line-height:1}
+.grid{display:grid;margin:0 auto 14px;border:3px solid var(--ink);width:100%;background:#fff;overflow:hidden}
+.grid div{aspect-ratio:1;min-width:0;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:700;border:1px solid #c9d3e3;line-height:1}
 .grid div.hit{background:var(--sun);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .wl{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;font-size:17px;font-weight:700}
 .wl.medium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;font-size:15px;text-align:left;padding:8px 12px;border:1.5px solid #c9d3e3;border-radius:8px;background:#fff}
@@ -112,6 +112,7 @@ h1{text-align:center;margin:2px 0 8px;font-size:19px;color:var(--ink)}
 .ln{flex:1;min-width:150px;min-height:32px;border-bottom:2px solid var(--ink);font-size:22px;font-weight:700;color:#d11;padding-left:8px}
 
 /* Cruzadinha (sem fundo preto chapado para economizar tinta) */
+.cw-scroll{max-width:100%;overflow-x:auto}
 .cw-table{border-collapse:collapse;margin:0 auto 16px}
 .cw-table td{width:32px;height:32px;text-align:center;vertical-align:middle;position:relative;font-weight:700;font-size:17px;padding:0}
 .cw-table td.cw-cell{border:2px solid var(--ink);background:#fff}
@@ -253,7 +254,14 @@ h1{text-align:center;margin:2px 0 8px;font-size:19px;color:var(--ink)}
 .two-up-col:first-child::after{content:"";position:absolute;top:0;bottom:0;right:-5mm;border-right:1.5px dashed #94a3b8}
 
 @media (max-width:720px){
- .cw-clues,.hm-grid{grid-template-columns:1fr}
+ .wrap{padding:10px}
+ .panel{max-width:none}
+ .sheet-wrap{flex:1 1 100%}
+ .sheet{padding:14px 12px;min-height:0}
+ .cw-clues,.hm-grid,.mc-grid,.bgt-grid{grid-template-columns:1fr}
+ .wl.compact{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wl.medium{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bgt-draw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 @media print{
@@ -1241,7 +1249,7 @@ function buildSingleSheetInner(bOrData,title,a,showHd){
   const maxW=b.size>=18?'100%':`${b.size*40}px`;
   const wlClass=b.list.length>=22?'wl compact':(b.list.length>=13?'wl medium':'wl');
   h+=`<p class="ins">${mode==='cl'?'Encontre no quadro o nome de todos os colegas da turma.':'Encontre no quadro as palavras da lista.'}</p>`;
-  h+=`<div class="grid" style="grid-template-columns:repeat(${b.size},1fr);max-width:${maxW};font-size:${fs}px">`;
+  h+=`<div class="grid" style="grid-template-columns:repeat(${b.size},minmax(0,1fr));max-width:${maxW};font-size:min(${fs}px,calc((100vw - 56px) / ${b.size} * 0.62))">`;
   b.g.forEach((row,r)=>row.forEach((ch,c)=>{h+=`<div${a&&b.hit.has(r+','+c)?' class="hit"':''}>${ch}</div>`}));
   h+=`</div><div class="${wlClass}">`+b.list.map(w=>`<span>☐ ${esc(w.o)}</span>`).join('')+'</div>';
   if(b.fail.length)h+=`<p class="msg">⚠️ Não coube: ${esc(b.fail.join(', '))}. Aumente o quadro ou divida em 2 folhas.</p>`;
@@ -1253,7 +1261,7 @@ function buildSingleSheetInner(bOrData,title,a,showHd){
   const baseCell=dim>26?16:(dim>20?20:(dim>15?25:(dim>12?28:32)));
   const cellPx=Math.round(baseCell*(fontSize==='sm'?0.86:(fontSize==='lg'?1.15:1)));
   const numPx=cellPx<=20?7:9;
-  h+='<table class="cw-table">';
+  h+='<div class="cw-scroll"><table class="cw-table">';
   cw.grid.forEach((row,r)=>{
    h+='<tr>';
    row.forEach((cell,c)=>{
@@ -1266,7 +1274,7 @@ function buildSingleSheetInner(bOrData,title,a,showHd){
    });
    h+='</tr>';
   });
-  h+='</table>';
+  h+='</table></div>';
   if(isTurma&&$('cwtBank').checked&&cw.bank&&cw.bank.length){
    const wlClass=cw.bank.length>=20?'wl compact':(cw.bank.length>=11?'wl medium':'wl');
    h+=`<div class="${wlClass}" style="margin-bottom:12px">`+cw.bank.map(n=>`<span>☐ ${esc(n)}</span>`).join('')+'</div>';
